@@ -1,0 +1,15 @@
+export const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/paths", label: "Learning Paths" },
+  { href: "/data-cloud", label: "Data Cloud" },
+  { href: "/agentforce", label: "Agentforce" },
+  { href: "/integration", label: "Integration" },
+  { href: "/project", label: "Real-World Projects" },
+  { href: "/playground/developer", label: "Developer Playground" },
+  { href: "/playground/admin", label: "Admin Playground" },
+  { href: "/interview", label: "Interview Prep" },
+  { href: "/certifications", label: "Certifications" },
+  { href: "/glossary", label: "Glossary" },
+  { href: "/resources", label: "Resources" },
+  { href: "/progress", label: "My Progress" },
+] as const;

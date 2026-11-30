@@ -1,0 +1,78 @@
+id: retail-assistant
+title: "Intelligent Customer 360 & AI-Powered Retail Assistant"
+company: "Northwind Running Co."
+simulationNote: "This project is delivered as a guided build. Everything marked SIMULATED runs inside the academy (sample data, SQL Lab, analyzers, simulators). Steps marked IN YOUR ORG must be performed by you in a Salesforce org with the required licenses — the academy never claims an org has been configured."
+scenario: |
+  Northwind sells running gear through Sales Cloud (B2B team sales), Service Cloud, an e-commerce site, a marketing platform,
+  a mobile app and an external Order Management System (OMS). Customer data is fragmented: Priya Sharma registered on the website,
+  bought running shoes, contacted support about a delayed order, receives marketing emails, browses jackets in the app — and has a
+  different record in every system. Northwind wants one trusted profile and an AI assistant that uses it.
+samples:
+  - { file: web_customers.csv, system: "E-commerce", description: "Website registrations" }
+  - { file: oms_orders.csv, system: "External OMS", description: "Orders with status and promised dates" }
+  - { file: crm_contacts.csv, system: "Service Cloud", description: "Contacts with loyalty tier" }
+  - { file: marketing_engagement.csv, system: "Marketing platform", description: "Email opens/clicks" }
+  - { file: app_events.csv, system: "Mobile app", description: "Product views with loyalty number" }
+phases:
+  - id: phase-1
+    number: 1
+    title: "Data 360 implementation"
+    summary: "Ingest five sources, harmonize, unify Priya, compute insights, segment and activate."
+    lessons: [dc-intro-data-360, dc-architecture-terminology, dc-streams-dlo-dmo-mapping, dc-identity-resolution-rules, dc-calculated-insights-sql]
+    tasks:
+      - { id: p1-architecture, label: "Draw the ingestion architecture (sources → streams → DLOs → DMOs)", mode: design }
+      - { id: p1-streams, label: "Configure the 5 data streams (category, key, event time) — Admin Playground", mode: simulated }
+      - { id: p1-mapping, label: "Write the mapping spec for each stream to standard DMOs", mode: design }
+      - { id: p1-payload, label: "Validate the OMS Ingestion API payload — Developer Playground", mode: simulated }
+      - { id: p1-ir, label: "Design identity resolution so Priya unifies and the Mehtas don't — Admin Playground", mode: simulated }
+      - { id: p1-ci, label: "Build LTV, frequency and engagement insights — SQL Lab", mode: simulated }
+      - { id: p1-segments, label: "Define segments: VIP (LTV ≥ 500), Open-issue suppression, High intent", mode: design }
+      - { id: p1-activation, label: "Plan activation targets and schedules", mode: design }
+      - { id: p1-quality, label: "Define data-quality monitors (refresh failures, consolidation rate, null contact points)", mode: design }
+      - { id: p1-org, label: "Optional: build streams/mappings/ruleset in a real Data 360 org", mode: org }
+  - id: phase-2
+    number: 2
+    title: "Agentforce implementation"
+    summary: "Design and configure the retail assistant: subagents, instructions, actions, escalation."
+    lessons: [ai-llm-grounding-fundamentals, af-agentforce-fundamentals]
+    tasks:
+      - { id: p2-subagents, label: "Define subagents: Order Status, Returns, Product Advice, Account Updates, Escalation", mode: design }
+      - { id: p2-router, label: "Pass the routing simulation (≥10/12) — Admin Playground", mode: simulated }
+      - { id: p2-actions, label: "Map actions to subagents (Flow vs Apex vs Prompt Template)", mode: design }
+      - { id: p2-permissions, label: "Configure a least-privilege agent user — Admin Playground", mode: simulated }
+      - { id: p2-tests, label: "Write a 20-utterance Testing Center suite with expected subagent/actions", mode: design }
+      - { id: p2-org, label: "Optional: build the agent in Agentforce Builder in your org", mode: org }
+  - id: phase-3
+    number: 3
+    title: "Developer implementation"
+    summary: "Custom Apex and Flow actions, OMS integration, error handling, security, tests, logging."
+    lessons: [af-apex-invocable-actions]
+    tasks:
+      - { id: p3-order-action, label: "Pass the Order lookup code review — Developer Playground", mode: simulated }
+      - { id: p3-case-action, label: "Pass the Case creator code review", mode: simulated }
+      - { id: p3-callout, label: "Pass the OMS callout code review", mode: simulated }
+      - { id: p3-tests, label: "Pass the test-class review (assertions + bulk)", mode: simulated }
+      - { id: p3-logging, label: "Design logging & monitoring (custom log object or Platform Events)", mode: design }
+      - { id: p3-org, label: "Optional: deploy NW_GetOrderStatusAction + tests to a scratch org", mode: org }
+  - id: phase-4
+    number: 4
+    title: "Advanced AI capabilities"
+    summary: "Customer-context grounding, RAG over policies, recommendations, multi-step workflows, guardrails, evaluation."
+    lessons: [af-data360-rag-grounding]
+    tasks:
+      - { id: p4-rag, label: "Design RAG for policies (ADL vs advanced, vector vs hybrid, filters)", mode: design }
+      - { id: p4-recommend, label: "Build the recommendation feed query — SQL Lab", mode: simulated }
+      - { id: p4-eval, label: "Write a retrieval + answer evaluation set (≥10 cases incl. refusals)", mode: design }
+      - { id: p4-guardrails, label: "Define guardrails: deterministic refund rules, injection defenses, escalation triggers", mode: design }
+      - { id: p4-handoff, label: "Design human handoff with conversation summary to Omni-Channel", mode: design }
+  - id: phase-5
+    number: 5
+    title: "Enterprise deployment"
+    summary: "Architecture, TDD, security assessment, test plan, deployment checklist, monitoring, business impact."
+    lessons: []
+    tasks:
+      - { id: p5-tdd, label: "Complete the technical design document template", mode: design }
+      - { id: p5-security, label: "Complete the security assessment checklist", mode: design }
+      - { id: p5-deploy, label: "Complete the deployment checklist", mode: design }
+      - { id: p5-monitor, label: "Define the monitoring strategy & KPIs", mode: design }
+      - { id: p5-impact, label: "Draft the business impact report", mode: design }

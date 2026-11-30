@@ -1,0 +1,5 @@
+order_id,oms_customer_id,email,phone,order_date,status,total_amount,promised_date
+SO-10001,550193,priya.sharma@example.com,+91 98450 12345,2025-12-02T09:10:00Z,DELIVERED,153.00,2025-12-06
+SO-10023,550193,priya.sharma@example.com,+91 98450 12345,2026-06-18T14:02:00Z,DELIVERED,59.00,2026-06-21
+SO-10045,550193,priya.sharma@example.com,+91 98450 12345,2026-11-12T09:15:00Z,DELAYED,189.00,2026-11-18
+SO-10005,551877,d.okafor@example.com,+447700900123,2025-03-14T11:00:00Z,DELIVERED,338.00,2025-03-18

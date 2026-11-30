@@ -1,0 +1,4 @@
+Id,FirstName,LastName,Email,Phone,Loyalty_Tier__c,LastModifiedDate
+0035g00000PRIYA1,Priya,Sharma,Priya.Sharma@Example.com,098450 12345,Gold,2024-09-03T10:00:00Z
+0035g00000RAHUL1,Rahul,Mehta,rahul.mehta@example.com,+91 22 2654 0011,Silver,2026-08-28T11:00:00Z
+0035g00000DANO01,Daniel,Okafor,d.okafor@example.com,07700 900123,Platinum,2026-04-05T15:20:00Z

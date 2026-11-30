@@ -1,0 +1,94 @@
+# Certification preparation. OFFICIAL facts are attributed and dated; everything under
+# `practice` is INDEPENDENTLY WRITTEN practice material, not official exam content.
+verifiedOn: "2026-11-20"
+disclaimer: "Exam objectives, weights and logistics change with Salesforce releases. Always confirm on the official exam guide on Trailhead Academy before booking. Practice questions here are written by this academy and are not actual exam questions."
+certifications:
+  - id: agentforce-specialist
+    name: Salesforce Certified Agentforce Specialist
+    formerly: Salesforce Certified AI Specialist
+    officialUrl: "https://trailhead.salesforce.com/en/credentials/aispecialist"
+    audience: Admins, consultants and developers who build and manage Agentforce agents, prompt templates and Data 360 grounding.
+    logistics:
+      source: "Reported from the official exam guide (Spring '26 release version) by independent study guides; verify on Trailhead."
+      questions: "60 scored multiple-choice/multiple-select + up to 5 unscored"
+      time: "105 minutes"
+      passing: "72%"
+      fee: "USD 200 (retake USD 100), plus applicable taxes"
+      prerequisite: "None (Platform Administrator / App Builder recommended)"
+    domains:
+      - { name: "AI Agents", weight: 35, lessons: [af-agentforce-fundamentals, af-apex-invocable-actions], topics: "Agent design, subagents (topics), instructions, actions, Agent Script & hybrid reasoning, channels" }
+      - { name: "Prompt Engineering", weight: 20, lessons: [af-prompt-builder, ai-llm-grounding-fundamentals], topics: "Prompt Builder template types, grounding (merge fields, Flow, Apex, Data 360), testing" }
+      - { name: "Data 360 Fundamentals", weight: 20, lessons: [dc-intro-data-360, dc-architecture-terminology, af-data360-rag-grounding], topics: "Data 360 concepts for grounding, data libraries, search indexes & retrievers" }
+      - { name: "Testing, Deployment, and Maintenance", weight: 10, lessons: [af-lifecycle, ops-readiness], topics: "Testing Center, activation, deployment, versioning" }
+      - { name: "Governance and Observability", weight: 10, lessons: [af-security-context, ai-llm-grounding-fundamentals], topics: "Trust Layer, security context, monitoring, analytics" }
+      - { name: "Multi-Agent Orchestration", weight: 5, lessons: [], topics: "Agent-to-agent patterns and protocols (e.g. MCP, A2A) at a conceptual level" }
+    notExpected: ["Fine-tuning LLMs", "Coding in Apex or Python", "Transformer architecture", "ROI/white-space calculations"]
+    studyPlan:
+      - { week: 1, focus: "GenAI fundamentals, Agentforce anatomy, subagents vs topics terminology", do: ["Lessons: ai-llm-grounding-fundamentals, af-agentforce-fundamentals", "Admin Playground: Subagent designer"] }
+      - { week: 2, focus: "Actions and Prompt Builder", do: ["Lesson: af-apex-invocable-actions (read the admin sections)", "Build a Flex and a Field Generation template in a trial org"] }
+      - { week: 3, focus: "Data 360 for grounding and RAG", do: ["Lessons: dc-intro-data-360, af-data360-rag-grounding", "Create an Agentforce Data Library in a trial org"] }
+      - { week: 4, focus: "Testing, governance, multi-agent; full practice", do: ["Run Testing Center on your agent", "Take the readiness assessment twice, review misses"] }
+    revision:
+      - "Topics are now called subagents; Topic Selector is now Agent Router — expect both terms."
+      - "Descriptions (subagent, action, inputs) drive routing and action selection."
+      - "Put must-never-happen rules in deterministic logic (Agent Script, Flow, Apex), not only instructions."
+      - "Template types: Sales Email, Field Generation, Record Summary, Flex (plus service-specific types)."
+      - "RAG chain: data → chunk/vectorize → search index → retriever → prompt template → agent action."
+      - "Service agents run as an agent user — permissions matter."
+    practice:
+      - { domain: "AI Agents", q: "A service agent routes 'my parcel is late' to the Returns subagent. What should you change FIRST?", options: ["Add more actions to Returns", "Refine subagent descriptions so Order Status clearly covers late deliveries and Returns excludes them", "Increase the model temperature", "Delete the Returns subagent"], answer: 1, explanation: "Routing is driven by subagent descriptions/classification." }
+      - { domain: "AI Agents", q: "Which guarantees that 'Verify Customer' always runs before 'Get Order Status'?", options: ["An instruction saying 'please verify first'", "Deterministic sequencing in Agent Script (or a Flow that wraps both steps)", "Renaming the action", "Adding it to the welcome message"], answer: 1, explanation: "Instructions guide; Agent Script/Flow enforces." }
+      - { domain: "Prompt Engineering", q: "Which template type fits generating a product description into a custom field?", options: ["Sales Email", "Field Generation", "Record Summary", "Flex"], answer: 1, explanation: "Field Generation targets a specific record field." }
+      - { domain: "Prompt Engineering", q: "A Flex template needs a list of the customer's last 5 orders with computed totals. Best grounding?", options: ["Hard-code values", "Apex or Flow grounding that returns a compact summary", "Ask the user", "Increase tokens"], answer: 1, explanation: "Use Flow/Apex grounding for computed or aggregated data." }
+      - { domain: "Data 360 Fundamentals", q: "What does a retriever do?", options: ["Ingests files", "Links a prompt to a search index and fetches relevant chunks at runtime", "Matches identities", "Activates segments"], answer: 1, explanation: "Retrievers bridge prompts and search indexes." }
+      - { domain: "Data 360 Fundamentals", q: "Fastest way to ground an agent on 50 PDF policies?", options: ["Agentforce Data Library", "Calculated insight", "Ingestion API bulk", "Segment"], answer: 0, explanation: "ADL provisions the RAG components with defaults." }
+      - { domain: "Testing, Deployment, and Maintenance", q: "You changed subagent instructions. What should happen before re-activating?", options: ["Nothing", "Run the Testing Center suite and compare results", "Delete old versions", "Disable the Trust Layer"], answer: 1, explanation: "Regression-test every change." }
+      - { domain: "Governance and Observability", q: "Which capability masks sensitive data before it reaches an external LLM?", options: ["Einstein Trust Layer", "Sharing rules", "Data spaces", "Validation rules"], answer: 0, explanation: "Data masking is a Trust Layer capability." }
+      - { domain: "Governance and Observability", q: "A customer-facing agent can read internal case comments. Root cause?", options: ["LLM temperature", "Agent user has excessive permissions / action returns too many fields", "Wrong channel", "Missing Knowledge"], answer: 1, explanation: "Least-privilege agent user and minimal action outputs." }
+      - { domain: "Multi-Agent Orchestration", q: "Main concern when handing off between agents?", options: ["Font size", "Passing the right context and respecting each agent's security boundary", "Using the same name", "Temperature"], answer: 1, explanation: "Handoffs need explicit context contracts and security checks." }
+
+  - id: data-360-consultant
+    name: Salesforce Certified Data 360 Consultant
+    formerly: Salesforce Certified Data Cloud Consultant
+    officialUrl: "https://trailhead.salesforce.com/content/learn/modules/cert-prep-data-cloud-consultant"
+    audience: Consultants who design and implement Data 360 solutions in customer-facing roles.
+    logistics:
+      source: "The exam guide was revised and renamed to Data 360 Consultant on March 27, 2026 (per independent study-guide publishers). Confirm current section weights, passing score and question count on the official guide."
+      questions: "Verify on official guide (historically 60 questions)"
+      time: "Verify on official guide (historically 105 minutes)"
+      passing: "Verify on official guide (historically 62%)"
+      fee: "USD 200 (retake USD 100) — verify"
+      prerequisite: "None"
+    domainsNote: "Weights below are from the PRE-March-2026 guide and are shown only as a study map. The current guide changed sections and objectives — check it before relying on these numbers."
+    domains:
+      - { name: "Solution Overview", weight: 18, lessons: [dc-intro-data-360], topics: "Value, use cases, terminology" }
+      - { name: "Setup and Administration", weight: 12, lessons: [dc-licensing-setup, dc-architecture-terminology], topics: "Provisioning, permissions, data spaces, monitoring" }
+      - { name: "Data Ingestion and Modeling", weight: 20, lessons: [dc-streams-dlo-dmo-mapping], topics: "Streams, DLO/DMO, mapping, transforms" }
+      - { name: "Identity Resolution", weight: 14, lessons: [dc-identity-resolution-rules], topics: "Match & reconciliation rules, unified profiles" }
+      - { name: "Segmentation and Insights", weight: 18, lessons: [dc-calculated-insights-sql], topics: "Segments, calculated & streaming insights" }
+      - { name: "Act on Data", weight: 18, lessons: [dc-segments, dc-activation], topics: "Activations, data actions, flows, AI use" }
+    studyPlan:
+      - { week: 1, focus: "Overview, terminology, setup", do: ["Lessons: dc-intro-data-360, dc-architecture-terminology"] }
+      - { week: 2, focus: "Ingestion & modeling", do: ["Lesson: dc-streams-dlo-dmo-mapping", "JSON validator exercise"] }
+      - { week: 3, focus: "Identity resolution & insights", do: ["Lessons: dc-identity-resolution-rules, dc-calculated-insights-sql", "Ruleset designer + SQL Lab"] }
+      - { week: 4, focus: "Segmentation, activation & full practice", do: ["Trailhead trailmix 'Unlock Your Data with Data 360'", "Readiness assessment"] }
+    revision:
+      - "DLO = source-shaped; DMO = canonical; mapping connects them."
+      - "Engagement streams need an event time; choose a truly unique primary key."
+      - "Match rules: criteria AND'ed inside a rule, rules OR'ed; reconciliation = which value wins."
+      - "Insights need a profile-key dimension to be used in segments."
+      - "Zero Copy federates data from Snowflake, Databricks, BigQuery, Redshift."
+    practice:
+      - { domain: "Data Ingestion and Modeling", q: "Order events with timestamps should use which category?", options: ["Profile", "Engagement", "Other"], answer: 1, explanation: "Time-stamped behavioral data = Engagement." }
+      - { domain: "Data Ingestion and Modeling", q: "Rows disappear after each refresh. Likely cause?", options: ["Non-unique primary key", "Wrong data space", "Identity resolution", "Missing activation"], answer: 0, explanation: "Duplicate keys overwrite rows." }
+      - { domain: "Identity Resolution", q: "Household members are merged. Best fix?", options: ["Use phone only", "Combine phone with name criteria in the match rule", "Use Most Frequent reconciliation", "Delete the ruleset"], answer: 1, explanation: "Weak identifiers need name criteria." }
+      - { domain: "Identity Resolution", q: "Loyalty tier should always come from the loyalty system. Which reconciliation rule?", options: ["Last Updated", "Most Frequent", "Source Priority"], answer: 2, explanation: "Source priority for systems of record." }
+      - { domain: "Segmentation and Insights", q: "An insight isn't selectable in a segment. Why?", options: ["It has no profile-key dimension", "It uses SUM", "It runs daily", "It has a description"], answer: 0, explanation: "Segment use requires the profile key as a dimension." }
+      - { domain: "Solution Overview", q: "Use Snowflake data without copying it?", options: ["Zero Copy federation", "Bulk Ingestion API", "Data Loader"], answer: 0, explanation: "Zero Copy federates in place." }
+      - { domain: "Setup and Administration", q: "Two brands must keep data separate in one org.", options: ["Data spaces", "Record types", "Profiles"], answer: 0, explanation: "Data spaces partition data and metadata." }
+      - { domain: "Act on Data", q: "Send VIPs to Marketing Cloud journeys.", options: ["Activation to a Marketing Cloud activation target", "Calculated insight", "Data stream"], answer: 0, explanation: "Activations publish segments to targets." }
+
+related:
+  - { name: "Salesforce Certified Platform Administrator", note: "Exam refreshed Dec 15, 2025 with a new 'Agentforce AI' section — a good foundation before Agentforce Specialist." }
+  - { name: "Salesforce Certified Platform Developer (I)", note: "Name may have changed in the July 2026 renames — check Trailhead. Recommended for the Developer path (Apex, testing, security)." }
+  - { name: "Agentblazer status (Trailhead)", note: "Trailhead learning status (Champion, Innovator, Legend) — not a certification, but aligned with Agentforce skills." }

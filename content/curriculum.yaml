@@ -1,0 +1,337 @@
+# ---------------------------------------------------------------------------
+# Agentforce & Data Cloud Academy — curriculum source of truth
+# Terminology verified: 2026-11-20
+#  * "Data Cloud" was renamed "Data 360" (Dreamforce, Oct 2025). We use Data 360 and
+#    mention Data Cloud where learners will still see it in UI/docs/exams.
+#  * Agentforce "topics" are called "subagents" since April 2026 (no functional change);
+#    the "Topic Selector" is now the "Agent Router".
+# status: full    -> complete interactive lesson (16-section structure) in content/lessons
+# status: planned -> outline only; shown in the curriculum map, not as a page
+# ---------------------------------------------------------------------------
+verifiedOn: "2026-11-20"
+releaseContext: "Winter '27 era (Agentforce 360, Data 360, Agentforce Builder + Agent Script GA)"
+
+levels:
+  - { id: beginner, label: Beginner, order: 1 }
+  - { id: intermediate, label: Intermediate, order: 2 }
+  - { id: advanced, label: Advanced, order: 3 }
+  - { id: expert, label: Expert, order: 4 }
+
+parts:
+  - id: A
+    title: "Data 360 (formerly Data Cloud)"
+    section: data-cloud
+  - id: B
+    title: "Agentforce"
+    section: agentforce
+  - id: C
+    title: "Integration & Enterprise Architecture"
+    section: integration
+
+modules:
+  # ============================ PART A ============================
+  - id: m01
+    part: A
+    number: 1
+    title: Data 360 Fundamentals
+    level: beginner
+    summary: What Data 360 is, why customer data fragments, how it differs from CRM, and how to get an org ready.
+    lessons:
+      - { slug: dc-intro-data-360, title: "What is Data 360? Fragmentation, Customer 360 and the unified profile", level: beginner, status: full }
+      - { slug: dc-architecture-terminology, title: "Data 360 architecture & core terminology", level: beginner, status: full }
+      - { slug: dc-vs-crm, title: "Data 360 vs. traditional CRM data", level: beginner, status: full }
+      - { slug: dc-licensing-setup, title: "Licensing, prerequisites, provisioning & first-time setup", level: beginner, status: full }
+
+  - id: m02
+    part: A
+    number: 2
+    title: Data Architecture Fundamentals
+    level: beginner
+    summary: Data streams, DLOs, DMOs, data spaces, keys and relationships — the building blocks of every Data 360 model.
+    lessons:
+      - { slug: dc-streams-dlo-dmo-mapping, title: "Data Streams, DLOs, DMOs and mapping", level: beginner, status: full }
+      - { slug: dc-standard-custom-model, title: "Standard vs. custom data model (C360 data model)", level: intermediate, status: full }
+      - { slug: dc-keys-relationships, title: "Primary keys, foreign keys and relationships", level: intermediate, status: full }
+      - { slug: dc-data-spaces, title: "Data spaces: logical partitioning of data", level: intermediate, status: full }
+
+  - id: m03
+    part: A
+    number: 3
+    title: Data Ingestion
+    level: intermediate
+    summary: Connectors, Ingestion API (streaming & bulk), cloud storage, web/mobile SDK, refresh schedules and monitoring.
+    lessons:
+      - { slug: dc-crm-connector, title: "Salesforce CRM connector & data bundles", level: beginner, status: full }
+      - { slug: dc-ingestion-api, title: "Ingestion API: streaming vs. bulk patterns", level: intermediate, status: full }
+      - { slug: dc-cloud-storage, title: "Amazon S3, GCS, Azure and Zero Copy sources", level: intermediate, status: full }
+      - { slug: dc-web-mobile, title: "Web & mobile engagement data (SDKs)", level: intermediate, status: full }
+      - { slug: dc-ingestion-monitoring, title: "Refresh, monitoring & ingestion troubleshooting", level: intermediate, status: full }
+
+  - id: m04
+    part: A
+    number: 4
+    title: Data Transformation
+    level: intermediate
+    summary: Batch and streaming data transforms, formula fields, normalization, enrichment and data quality.
+    lessons:
+      - { slug: dc-data-transforms, title: "Batch & streaming data transforms", level: intermediate, status: full }
+      - { slug: dc-formula-fields, title: "Formula fields at ingestion", level: intermediate, status: full }
+      - { slug: dc-data-quality, title: "Data quality, duplicates and incomplete records", level: intermediate, status: full }
+
+  - id: m05
+    part: A
+    number: 5
+    title: Identity Resolution
+    level: intermediate
+    summary: Match rules, reconciliation rules, unified individuals, unified link objects and troubleshooting.
+    lessons:
+      - { slug: dc-identity-resolution-rules, title: "Identity resolution: match rules, reconciliation rules & unified profiles", level: intermediate, status: full }
+      - { slug: dc-ir-fuzzy, title: "Exact, normalized and fuzzy matching strategies", level: advanced, status: full }
+      - { slug: dc-ir-troubleshooting, title: "Identity resolution troubleshooting & consolidation rate", level: advanced, status: full }
+
+  - id: m06
+    part: A
+    number: 6
+    title: Unified Customer Profiles
+    level: intermediate
+    summary: Exploring unified profiles, related attributes, Profile Explorer and data access.
+    lessons:
+      - { slug: dc-profile-explorer, title: "Exploring unified profiles & related attributes", level: intermediate, status: full }
+      - { slug: dc-profile-access, title: "Profile data access & permissions", level: intermediate, status: full }
+
+  - id: m07
+    part: A
+    number: 7
+    title: Segmentation and Activation
+    level: intermediate
+    summary: Segments (attribute, engagement, nested), publishing, activation targets and troubleshooting.
+    lessons:
+      - { slug: dc-segments, title: "Building segments: attributes, engagement and nested segments", level: intermediate, status: full }
+      - { slug: dc-activation, title: "Activation targets: Marketing Cloud, advertising and CRM", level: intermediate, status: full }
+      - { slug: dc-activation-troubleshooting, title: "Troubleshooting activations", level: advanced, status: full }
+
+  - id: m08
+    part: A
+    number: 8
+    title: Calculated Insights and Advanced Analytics
+    level: intermediate
+    summary: SQL-based calculated insights, measures and dimensions, CLV, frequency and engagement scores, streaming insights.
+    lessons:
+      - { slug: dc-calculated-insights-sql, title: "Calculated insights with SQL: LTV, frequency and engagement", level: intermediate, status: full }
+      - { slug: dc-streaming-insights, title: "Streaming insights & real-time use cases", level: advanced, status: full }
+      - { slug: dc-ci-performance, title: "Performance optimization for insights", level: advanced, status: full }
+
+  - id: m09
+    part: A
+    number: 9
+    title: Data 360 APIs and Developer Concepts
+    level: advanced
+    summary: Query API, Ingestion API, Profile API, Connect API from Apex, auth with OAuth and Named Credentials, limits.
+    lessons:
+      - { slug: dc-query-api, title: "Querying Data 360 (Query API & Apex ConnectApi)", level: advanced, status: full }
+      - { slug: dc-api-auth, title: "Authentication: connected apps, OAuth and token exchange", level: advanced, status: full }
+      - { slug: dc-api-limits, title: "API limits, errors and performance", level: advanced, status: full }
+
+  - id: m10
+    part: A
+    number: 10
+    title: Data 360 Security and Governance
+    level: advanced
+    summary: Data spaces, permission sets, consent, privacy, retention, masking and compliance.
+    lessons:
+      - { slug: dc-security-model, title: "Data 360 security model & permission sets", level: advanced, status: full }
+      - { slug: dc-consent-privacy, title: "Consent management, privacy and retention", level: advanced, status: full }
+
+  - id: m11
+    part: A
+    number: 11
+    title: Advanced Data 360
+    level: expert
+    summary: Zero Copy federation, event-driven architecture, large-scale modeling and enterprise patterns.
+    lessons:
+      - { slug: dc-zero-copy, title: "Zero Copy & data federation (Snowflake, Databricks, BigQuery, Redshift)", level: expert, status: full }
+      - { slug: dc-event-driven, title: "Data 360 triggered flows & event-driven architecture", level: expert, status: full }
+      - { slug: dc-enterprise-patterns, title: "Enterprise implementation patterns", level: expert, status: full }
+
+  # ============================ PART B ============================
+  - id: m12
+    part: B
+    number: 12
+    title: Generative AI Fundamentals
+    level: beginner
+    summary: LLMs, tokens, context windows, hallucination, grounding, RAG, agents and responsible AI.
+    lessons:
+      - { slug: ai-llm-grounding-fundamentals, title: "LLMs, hallucination, grounding and RAG — the fundamentals", level: beginner, status: full }
+      - { slug: ai-agents-concepts, title: "What makes an AI agent? Reasoning, tools and memory", level: beginner, status: full }
+      - { slug: ai-responsible, title: "AI security & responsible AI", level: beginner, status: full }
+
+  - id: m13
+    part: B
+    number: 13
+    title: Agentforce Fundamentals
+    level: beginner
+    summary: Agentforce architecture, Agentforce Builder, subagents (formerly topics), instructions, actions and the agent lifecycle.
+    lessons:
+      - { slug: af-agentforce-fundamentals, title: "Agentforce fundamentals: agents, subagents, instructions & actions", level: beginner, status: full }
+      - { slug: af-vs-bots, title: "Agentforce vs. Einstein Bots vs. Flow automation", level: beginner, status: full }
+      - { slug: af-lifecycle, title: "Agent lifecycle: build, test, activate, deploy, monitor", level: intermediate, status: full }
+
+  - id: m14
+    part: B
+    number: 14
+    title: Subagents (formerly Topics) and Instructions
+    level: intermediate
+    summary: Scoping subagents, writing classification descriptions and instructions, Agent Router behavior, fallbacks and Agent Script.
+    lessons:
+      - { slug: af-subagent-design, title: "Designing subagents: scope, classification and instructions", level: intermediate, status: full }
+      - { slug: af-agent-script, title: "Agent Script & hybrid reasoning (deterministic control)", level: advanced, status: full }
+
+  - id: m15
+    part: B
+    number: 15
+    title: Agentforce Actions
+    level: intermediate
+    summary: Standard and custom actions — Flow, Apex, Prompt Template and API actions — inputs/outputs, testing and reuse.
+    lessons:
+      - { slug: af-actions-overview, title: "Action types, inputs/outputs and when to use which", level: intermediate, status: full }
+      - { slug: af-actions-testing, title: "Testing and reusing actions", level: intermediate, status: full }
+
+  - id: m16
+    part: B
+    number: 16
+    title: Prompt Engineering and Prompt Builder
+    level: intermediate
+    summary: Template types (Field Generation, Record Summary, Sales Email, Flex), grounding with merge fields/Flow/Apex/Data 360, testing and security.
+    lessons:
+      - { slug: af-prompt-builder, title: "Prompt Builder template types and grounding", level: intermediate, status: full }
+      - { slug: af-prompt-evaluation, title: "Prompt testing, evaluation and token optimization", level: advanced, status: full }
+
+  - id: m17
+    part: B
+    number: 17
+    title: Agentforce and Salesforce Flows
+    level: intermediate
+    summary: Autolaunched flows as agent actions, I/O variables, fault paths, subflows and debugging.
+    lessons:
+      - { slug: af-flow-actions, title: "Building flow-based agent actions", level: intermediate, status: full }
+
+  - id: m18
+    part: B
+    number: 18
+    title: Agentforce and Apex Development
+    level: advanced
+    summary: Invocable Apex for agent actions — wrappers, SOQL, DML, callouts, bulkification, security and tests.
+    lessons:
+      - { slug: af-apex-invocable-actions, title: "Building Apex agent actions with @InvocableMethod", level: advanced, status: full }
+      - { slug: af-apex-callouts, title: "Callouts from agent actions: Named Credentials, mocks and retries", level: advanced, status: full }
+
+  - id: m19
+    part: B
+    number: 19
+    title: Agentforce and Data 360 Integration
+    level: advanced
+    summary: Grounding with unified profiles, Agentforce Data Library, search indexes, retrievers, vector & hybrid search.
+    lessons:
+      - { slug: af-data360-rag-grounding, title: "Grounding agents with Data 360: RAG, search indexes & retrievers", level: advanced, status: full }
+      - { slug: af-profile-grounding, title: "Customer-context grounding with unified profiles", level: advanced, status: full }
+
+  - id: m20
+    part: B
+    number: 20
+    title: Advanced Agentforce
+    level: expert
+    summary: Multi-agent orchestration, handoffs, human-in-the-loop, observability, evaluation and production governance.
+    lessons:
+      - { slug: af-multi-agent, title: "Multi-agent orchestration & handoffs", level: expert, status: full }
+      - { slug: af-observability, title: "Agent observability, analytics and evaluation", level: expert, status: full }
+
+  - id: m21
+    part: B
+    number: 21
+    title: Agentforce Security
+    level: advanced
+    summary: Execution context, sharing, FLS, Einstein Trust Layer, prompt injection, guardrails and auditability.
+    lessons:
+      - { slug: af-security-context, title: "Agent user context, sharing and FLS", level: advanced, status: full }
+      - { slug: af-trust-layer, title: "Einstein Trust Layer, prompt injection and guardrails", level: advanced, status: full }
+
+  # ============================ PART C ============================
+  - id: m22
+    part: C
+    number: 22
+    title: Agentforce + Data 360 + CRM End-to-End
+    level: advanced
+    summary: The reference architecture used in the Retail Assistant project.
+    lessons:
+      - { slug: int-reference-architecture, title: "End-to-end reference architecture", level: advanced, status: full }
+
+  - id: m23
+    part: C
+    number: 23
+    title: External Integrations
+    level: advanced
+    summary: REST/SOAP, Platform Events, CDC, Named & External Credentials, MuleSoft, retries and monitoring.
+    lessons:
+      - { slug: int-events-cdc, title: "Platform Events & Change Data Capture", level: advanced, status: full }
+      - { slug: int-credentials, title: "Named Credentials & External Credentials", level: advanced, status: full }
+
+  - id: m24
+    part: C
+    number: 24
+    title: DevOps and Deployment
+    level: expert
+    summary: Sandboxes, source control, Salesforce CLI, Agentforce DX, CI/CD and production readiness.
+    lessons:
+      - { slug: ops-agent-deployment, title: "Deploying agents & Data 360 metadata (Agentforce DX, data kits)", level: expert, status: full }
+      - { slug: ops-readiness, title: "Production readiness checklist", level: expert, status: full }
+
+# ---------------------------------------------------------------------------
+# Role-based learning paths built from the SAME core curriculum.
+# ---------------------------------------------------------------------------
+paths:
+  - id: admin
+    title: Administrator Path
+    tagline: Configure Data 360 and Agentforce declaratively — no code required.
+    focus: Setup, data streams, mapping, identity resolution, segmentation, Agentforce Builder, subagents, Flow actions, Prompt Builder, permissions, monitoring.
+    approach: admin
+    stages:
+      - title: "Stage 1 · Foundations"
+        lessons: [dc-intro-data-360, dc-architecture-terminology, ai-llm-grounding-fundamentals]
+      - title: "Stage 2 · Build the data foundation"
+        lessons: [dc-streams-dlo-dmo-mapping, dc-crm-connector, dc-data-transforms, dc-identity-resolution-rules]
+      - title: "Stage 3 · Insights, segments & activation"
+        lessons: [dc-calculated-insights-sql, dc-segments, dc-activation]
+      - title: "Stage 4 · Build agents declaratively"
+        lessons: [af-agentforce-fundamentals, af-subagent-design, af-flow-actions, af-prompt-builder]
+      - title: "Stage 5 · Ground, secure & operate"
+        lessons: [af-data360-rag-grounding, af-security-context, af-lifecycle, ops-readiness]
+  - id: developer
+    title: Developer Path
+    tagline: Extend Data 360 and Agentforce with SQL, APIs, Apex and CI/CD.
+    focus: Architecture, Ingestion & Query APIs, SQL, Apex/invocable actions, Flow+Apex, prompt templates, RAG, integrations, testing, security, performance, CI/CD.
+    approach: developer
+    stages:
+      - title: "Stage 1 · Foundations"
+        lessons: [dc-intro-data-360, dc-architecture-terminology, ai-llm-grounding-fundamentals]
+      - title: "Stage 2 · Data engineering"
+        lessons: [dc-streams-dlo-dmo-mapping, dc-ingestion-api, dc-identity-resolution-rules, dc-calculated-insights-sql, dc-query-api]
+      - title: "Stage 3 · Agent development"
+        lessons: [af-agentforce-fundamentals, af-apex-invocable-actions, af-apex-callouts, af-agent-script]
+      - title: "Stage 4 · Retrieval & integration"
+        lessons: [af-data360-rag-grounding, int-events-cdc, int-credentials]
+      - title: "Stage 5 · Ship it"
+        lessons: [af-security-context, af-observability, ops-agent-deployment]
+  - id: architect
+    title: Consultant & Architect Path
+    tagline: Design, govern and justify enterprise Data 360 + Agentforce solutions.
+    focus: Requirements, process analysis, solution/data/integration/security architecture, agent design, governance, licensing, cost & scale, TDDs, ADRs.
+    approach: architect
+    stages:
+      - title: "Stage 1 · Business framing"
+        lessons: [dc-intro-data-360, ai-llm-grounding-fundamentals, af-agentforce-fundamentals]
+      - title: "Stage 2 · Data architecture"
+        lessons: [dc-architecture-terminology, dc-streams-dlo-dmo-mapping, dc-identity-resolution-rules, dc-zero-copy]
+      - title: "Stage 3 · Agent & AI architecture"
+        lessons: [af-data360-rag-grounding, af-multi-agent, af-trust-layer]
+      - title: "Stage 4 · Delivery & governance"
+        lessons: [int-reference-architecture, dc-consent-privacy, ops-readiness]

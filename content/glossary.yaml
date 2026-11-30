@@ -1,0 +1,265 @@
+# Glossary — verified 2026-11-20. `lessons` cross-links to lesson slugs.
+- id: data-360
+  term: Data 360 (formerly Data Cloud)
+  simple: Salesforce's real-time customer data platform that unifies data from many systems into trusted profiles.
+  technical: A lakehouse-based CDP on the Salesforce platform. It ingests (or federates) data, harmonizes it to a canonical data model, resolves identities, computes insights and activates data to CRM, marketing, analytics and Agentforce. Renamed from Data Cloud in October 2025.
+  example: Northwind unifies web, OMS, CRM, marketing and app records for Priya Sharma into one profile.
+  usecase: Giving a service agent full customer context in one place.
+  related: [dlo, dmo, identity-resolution, unified-individual]
+  lessons: [dc-intro-data-360, dc-architecture-terminology]
+- id: dlo
+  term: Data Lake Object (DLO)
+  simple: Where Data 360 stores data exactly as it arrived from a source.
+  technical: Storage container written by a data stream, with fields following the source's shape. API names typically end in __dll. Mapped to DMOs for harmonization.
+  example: OMS_Order DLO holds order_id, oms_customer_id, status… as sent by the OMS.
+  usecase: Keeping a faithful copy of source data so mappings can change without re-ingestion.
+  related: [data-stream, dmo]
+  lessons: [dc-architecture-terminology, dc-streams-dlo-dmo-mapping]
+- id: dmo
+  term: Data Model Object (DMO)
+  simple: A standardized object (like Individual or Sales Order) that data from all sources is mapped into.
+  technical: Part of the canonical Customer 360 data model. Standard and custom DMOs; API names typically end in __dlm. Identity resolution, insights, segments and grounding operate on DMOs.
+  example: Web, OMS and CRM emails all map to the Contact Point Email DMO.
+  usecase: One consistent model regardless of how many sources exist.
+  related: [dlo, mapping, data-stream]
+  lessons: [dc-architecture-terminology, dc-streams-dlo-dmo-mapping]
+- id: data-stream
+  term: Data Stream
+  simple: A configured pipeline that brings one dataset into Data 360 on a schedule.
+  technical: Defines the source object, category (Profile, Engagement, Other), primary key, event time (for Engagement), refresh mode and target DLO.
+  example: OMS_Order stream via Ingestion API, Engagement category, key order_id.
+  usecase: Continuously loading orders from an external system.
+  related: [dlo, ingestion-api]
+  lessons: [dc-streams-dlo-dmo-mapping]
+- id: mapping
+  term: Mapping (harmonization)
+  simple: Connecting fields from source-shaped DLOs to the standard DMO fields.
+  technical: Field-level mapping from DLO to DMO; many DLOs can map to the same DMO, enabling multi-source profiles.
+  example: oms.email → Contact Point Email.Email Address.
+  usecase: Making identity resolution work across sources.
+  related: [dlo, dmo]
+  lessons: [dc-streams-dlo-dmo-mapping]
+- id: ingestion-api
+  term: Ingestion API
+  simple: A REST API for pushing data from external systems into Data 360.
+  technical: Connector defined by an OpenAPI (YAML) schema; supports streaming (small JSON payloads, near-real-time) and bulk (CSV jobs) patterns. Authenticated via OAuth with a connected app.
+  example: The OMS posts order status changes as they happen.
+  usecase: Real-time order events for agent grounding.
+  related: [data-stream]
+  lessons: [dc-streams-dlo-dmo-mapping]
+- id: data-space
+  term: Data Space
+  simple: A logical partition that keeps sets of data and configuration separate inside one Data 360 instance.
+  technical: Partitions data, metadata and processes (e.g. per brand or region); access can be granted per data space.
+  example: Brand A and Brand B customer data kept apart in one org.
+  usecase: Multi-brand or regulated separation.
+  related: [data-360]
+  lessons: [dc-architecture-terminology]
+- id: identity-resolution
+  term: Identity Resolution
+  simple: The process that recognizes different records as the same person and merges them into one profile.
+  technical: A ruleset of match rules (which records match; criteria AND'ed, rules OR'ed; exact, normalized or fuzzy) and reconciliation rules (which value wins; last updated, most frequent, source priority). Output = unified objects + unified link objects.
+  example: Priya's 5 source records become 1 Unified Individual.
+  usecase: Single customer view for service and marketing.
+  related: [match-rule, reconciliation-rule, unified-individual]
+  lessons: [dc-identity-resolution-rules]
+- id: match-rule
+  term: Match Rule
+  simple: A rule that says when two records belong to the same person.
+  technical: One or more criteria (all must match) on Individual, contact point or party identification fields using exact, exact-normalized or fuzzy methods.
+  example: Normalized phone AND fuzzy first name AND exact last name.
+  usecase: Avoiding household over-merging.
+  related: [identity-resolution, reconciliation-rule]
+  lessons: [dc-identity-resolution-rules]
+- id: reconciliation-rule
+  term: Reconciliation Rule
+  simple: A rule that picks which value appears on the unified profile when sources disagree.
+  technical: Per-attribute survivorship — Last Updated, Most Frequent, or Source Priority.
+  example: Email = last updated; loyalty tier = source priority (loyalty system first).
+  usecase: Showing the most trustworthy value.
+  related: [identity-resolution, match-rule]
+  lessons: [dc-identity-resolution-rules]
+- id: unified-individual
+  term: Unified Individual
+  simple: The single, merged customer profile created by identity resolution.
+  technical: Unified object linked to source Individuals through unified link objects; related unified contact points carry reconciled values.
+  example: UI-001 Priya Sharma linked to web, OMS, CRM, marketing and app records.
+  usecase: Grounding agents and segmenting on real people instead of records.
+  related: [identity-resolution]
+  lessons: [dc-identity-resolution-rules, dc-intro-data-360]
+- id: calculated-insight
+  term: Calculated Insight
+  simple: A reusable metric computed with SQL, like lifetime value.
+  technical: SQL over DMOs/unified objects producing measures (aggregates) grouped by dimensions; with a profile-key dimension it can be used in segments, activations and grounding. Runs on a schedule; streaming insights are the near-real-time variant.
+  example: ltv__c = SUM of non-cancelled orders per unified individual.
+  usecase: Identifying VIPs for special treatment by the agent.
+  related: [segment, unified-individual]
+  lessons: [dc-calculated-insights-sql]
+- id: segment
+  term: Segment
+  simple: A group of customers defined by filters.
+  technical: Built on DMOs and insights in a data space; can use attribute, engagement and nested criteria; published on a schedule to activation targets.
+  example: VIP customers (LTV ≥ 500) with an open delayed order.
+  usecase: Suppressing promotions to customers with open complaints.
+  related: [activation, calculated-insight]
+  lessons: [dc-calculated-insights-sql]
+- id: activation
+  term: Activation
+  simple: Sending a segment and its attributes to a destination system.
+  technical: Publishes segment membership plus selected attributes and contact points to an activation target (Marketing Cloud, ad platforms, Salesforce CRM, cloud storage…).
+  example: Push "High intent, no purchase" to paid social.
+  usecase: Acting on unified data outside Data 360.
+  related: [segment]
+  lessons: [dc-intro-data-360]
+- id: zero-copy
+  term: Zero Copy (data federation)
+  simple: Using data that stays in another warehouse without copying it into Data 360.
+  technical: Federated access to and sharing with platforms such as Snowflake, Databricks, Google BigQuery and Amazon Redshift.
+  example: Using Snowflake loyalty transactions directly in insights.
+  usecase: Avoiding duplicate pipelines and storage.
+  related: [data-360]
+  lessons: [dc-intro-data-360]
+- id: agent
+  term: Agent (Agentforce)
+  simple: An AI assistant that understands requests, decides what to do and takes actions.
+  technical: Configured in Agentforce Builder with a role, subagents (formerly topics), instructions, actions and variables; uses LLM reasoning plus optional deterministic control via Agent Script.
+  example: Northwind Retail Assistant on web and app.
+  usecase: Resolving order, return and product questions end to end.
+  related: [subagent, agent-action, agent-router]
+  lessons: [af-agentforce-fundamentals]
+- id: subagent
+  term: Subagent (formerly Topic)
+  simple: A job the agent can do, with its own description, instructions and actions.
+  technical: Since April 2026 Agentforce topics are called subagents, with no functional change. The Agent Router uses descriptions/classification to route messages; instructions guide behavior; actions do the work.
+  example: Order Status subagent.
+  usecase: Separating responsibilities so routing and behavior stay predictable.
+  related: [agent, agent-router]
+  lessons: [af-agentforce-fundamentals]
+- id: agent-router
+  term: Agent Router (formerly Topic Selector)
+  simple: The part of the agent that decides which subagent should handle a message.
+  technical: Classifies user input against subagent descriptions; renamed from Topic Selector in April 2026.
+  example: 'A message like "Where is my parcel?" is routed to Order Status.'
+  usecase: Correct routing in multi-subagent agents.
+  related: [subagent]
+  lessons: [af-agentforce-fundamentals]
+- id: agent-action
+  term: Agent Action
+  simple: Something an agent can do — look up data, update records, call a system, generate text.
+  technical: Standard or custom actions backed by Flow, invocable Apex, prompt templates or APIs. Names, descriptions and input/output descriptions guide when and how the reasoning engine calls them.
+  example: Get Order Status (Apex).
+  usecase: Turning conversation into real work.
+  related: [invocable-apex, prompt-template]
+  lessons: [af-agentforce-fundamentals, af-apex-invocable-actions]
+- id: agent-script
+  term: Agent Script
+  simple: The scripting language behind the new Agentforce Builder for predictable agent behavior.
+  technical: Defines subagents, actions, instructions and deterministic logic (e.g. run actions in sequence, set variables, bind inputs, transition between subagents). Edited via Canvas or Script view, or with Agentforce DX.
+  example: Always run Verify Customer before Get Order Status.
+  usecase: Enforcing process steps without relying on the LLM.
+  related: [agent, subagent]
+  lessons: [af-agentforce-fundamentals]
+- id: prompt-template
+  term: Prompt Template
+  simple: A reusable prompt with placeholders filled from Salesforce data.
+  technical: Built in Prompt Builder. Template types include Sales Email, Field Generation, Record Summary and Flex; grounded with merge fields, related lists, Flow, Apex, Data 360 data and retrievers. Can be exposed as an agent action.
+  example: Flex template "Answer with Returns Policy".
+  usecase: Consistent, governed generative output.
+  related: [grounding, retriever]
+  lessons: [af-data360-rag-grounding]
+- id: grounding
+  term: Grounding
+  simple: Giving the AI the right facts at the moment it answers.
+  technical: Injecting trusted, permission-checked data (records, insights, retrieved chunks) into the prompt at runtime to reduce hallucination.
+  example: Including order SO-10045's status in the prompt.
+  usecase: Accurate, customer-specific answers.
+  related: [rag, prompt-template]
+  lessons: [ai-llm-grounding-fundamentals]
+- id: rag
+  term: RAG (Retrieval-Augmented Generation)
+  simple: Search first, then let the AI answer using what was found.
+  technical: A retriever searches an index (vector, keyword or hybrid) for relevant chunks which are added to the prompt. In Salesforce, implemented with Data 360 search indexes and retrievers, e.g. via an Agentforce Data Library.
+  example: Answering return-policy questions from policy PDFs.
+  usecase: Knowledge-based answers with citations.
+  related: [retriever, search-index, vector-search]
+  lessons: [ai-llm-grounding-fundamentals, af-data360-rag-grounding]
+- id: search-index
+  term: Search Index
+  simple: A searchable store of document chunks.
+  technical: Data 360 structure storing chunked and vectorized data for vector or hybrid search.
+  example: Northwind_Policies index over 120 policy documents.
+  usecase: Fast retrieval for RAG.
+  related: [retriever, vector-search]
+  lessons: [af-data360-rag-grounding]
+- id: retriever
+  term: Retriever
+  simple: The component that fetches relevant content from a search index for a prompt.
+  technical: Links prompt templates to a search index; a default retriever is created per index; individual retrievers add filters and choose returned fields.
+  example: Filter to English, published articles.
+  usecase: Relevant, current grounding.
+  related: [search-index, rag]
+  lessons: [af-data360-rag-grounding]
+- id: vector-search
+  term: Vector Search
+  simple: Finding text with similar meaning, even if the words differ.
+  technical: Compares embedding vectors of the query and chunks; hybrid search adds keyword matching for exact terms.
+  example: 'The query "my jacket leaks" finds the "waterproofing care" passage.'
+  usecase: Semantic knowledge retrieval.
+  related: [rag, search-index]
+  lessons: [af-data360-rag-grounding]
+- id: agentforce-data-library
+  term: Agentforce Data Library (ADL)
+  simple: A quick way to give an agent access to your documents and knowledge.
+  technical: Creating an ADL automatically provisions the RAG components in Data 360 with default settings; supports unstructured sources such as knowledge articles, files and web content.
+  example: The "Northwind Policies" library attached to the Returns subagent.
+  usecase: RAG in minutes, customizable later.
+  related: [rag, retriever]
+  lessons: [af-data360-rag-grounding]
+- id: trust-layer
+  term: Einstein Trust Layer
+  simple: Salesforce's security layer between your data and the AI models.
+  technical: Provides capabilities such as secure data retrieval, data masking, zero data retention with model providers, toxicity detection and audit trail for generative AI requests.
+  example: Masking PII before prompts reach an external model.
+  usecase: Using LLMs safely with customer data.
+  related: [grounding, llm]
+  lessons: [ai-llm-grounding-fundamentals]
+- id: llm
+  term: LLM (Large Language Model)
+  simple: An AI model that generates text by predicting likely next words.
+  technical: Neural network trained on large text corpora; operates on tokens within a context window; can hallucinate without grounding.
+  example: The model behind the agent's replies.
+  usecase: Natural-language understanding and generation.
+  related: [grounding, context-window, hallucination]
+  lessons: [ai-llm-grounding-fundamentals]
+- id: hallucination
+  term: Hallucination
+  simple: When the AI makes something up that sounds right.
+  technical: Fluent output not supported by facts in the context — mitigated with grounding, instructions to refuse when data is missing, and deterministic checks.
+  example: Inventing a delivery date.
+  usecase: Why grounding is mandatory.
+  related: [llm, grounding]
+  lessons: [ai-llm-grounding-fundamentals]
+- id: context-window
+  term: Context Window
+  simple: How much text the AI can consider at once.
+  technical: Maximum number of tokens per request including instructions, grounding, history and output.
+  example: Oversized grounding pushes out conversation history.
+  usecase: Designing compact grounding.
+  related: [llm]
+  lessons: [ai-llm-grounding-fundamentals]
+- id: invocable-apex
+  term: Invocable Apex
+  simple: Apex code that Flow and agents can call.
+  technical: A static method annotated @InvocableMethod (label, description) taking a List and returning a List, with inputs/outputs defined by @InvocableVariable wrapper classes.
+  example: NW_GetOrderStatusAction.getOrderStatus.
+  usecase: Custom agent actions with complex logic.
+  related: [agent-action, governor-limits]
+  lessons: [af-apex-invocable-actions]
+- id: governor-limits
+  term: Governor Limits
+  simple: Platform limits that stop any one piece of code from using too many shared resources.
+  technical: Per-transaction limits such as 100 SOQL queries and 150 DML statements (synchronous). Bulkify by querying/DML on collections outside loops.
+  example: SOQL inside a loop fails under bulk input.
+  usecase: Reliable agent actions under load.
+  related: [invocable-apex]
+  lessons: [af-apex-invocable-actions]

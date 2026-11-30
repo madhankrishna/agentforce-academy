@@ -1,0 +1,35 @@
+verifiedOn: "2026-11-20"
+groups:
+  - title: Official Salesforce documentation
+    items:
+      - { title: "Data 360 Integrations (Salesforce Developers)", url: "https://developer.salesforce.com/docs/data/data-cloud-int", kind: official, note: "Connectors, Ingestion API, zero-copy federation" }
+      - { title: "Get Started with Agent Script", url: "https://developer.salesforce.com/docs/einstein/genai/guide/agent-script.html", kind: official, note: "Agentforce Builder language; subagents terminology" }
+      - { title: "Agent Script Reference", url: "https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-reference.html", kind: official }
+      - { title: "Apex: InvocableMethod annotation", url: "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_classes_annotation_InvocableMethod.htm", kind: official }
+      - { title: "Apex: InvocableVariable annotation", url: "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_classes_annotation_InvocableVariable.htm", kind: official }
+      - { title: "Ground Agentforce on a website: search index & retriever", url: "https://developer.salesforce.com/docs/ai/ground-agentforce-on-website/guide/aes-create-search-index-and-retriever.html", kind: official }
+      - { title: "Power Agentforce with complex visual data", url: "https://developer.salesforce.com/docs/ai/power-agentforce-visual-data/guide", kind: official }
+  - title: Salesforce architecture & guidance
+    items:
+      - { title: "Agentforce and RAG: Best Practices for Better Agents", url: "https://www.salesforce.com/agentforce/agentforce-and-rag/", kind: architect }
+      - { title: "Levels of determinism in Agentforce", url: "https://www.salesforce.com/agentforce/levels-of-determinism/", kind: architect }
+      - { title: "Legacy guide: reasoning, subagents, instructions and actions", url: "https://www.salesforce.com/agentforce/legacy-guide/", kind: architect, note: "Applies to the legacy builder under Setup → Agents" }
+      - { title: "Inside the New Agentforce Builder (Salesforce Admins blog)", url: "https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder", kind: official }
+  - title: Trailhead
+    items:
+      - { title: "Prompt Builder Basics", url: "https://trailhead.salesforce.com/content/learn/modules/prompt-builder-basics/get-to-know-prompt-builder", kind: trailhead }
+      - { title: "Agentforce Data Library Basics", url: "https://trailhead.salesforce.com/content/learn/modules/agentforce-data-library-basics/upgrade-ai-with-real-world-data", kind: trailhead }
+      - { title: "Data 360-powered Agentforce", url: "https://trailhead.salesforce.com/content/learn/modules/data-cloud-powered-agentforce/enable-trusted-agents-with-data-cloud", kind: trailhead }
+      - { title: "Data 360 Consultant Certification Prep", url: "https://trailhead.salesforce.com/content/learn/modules/cert-prep-data-cloud-consultant", kind: trailhead }
+      - { title: "Prompt Builder Templates Superbadge Unit", url: "https://trailhead.salesforce.com/content/learn/superbadges/superbadge_prompt_builder_templates_sbu", kind: trailhead }
+  - title: Product pages & release context
+    items:
+      - { title: "Salesforce Data 360 product page", url: "https://www.salesforce.com/data/", kind: official }
+      - { title: "Agentforce Specialist credential (Trailhead)", url: "https://trailhead.salesforce.com/en/credentials/aispecialist", kind: official }
+releaseTimeline:
+  - { date: "2025-10", item: "Data Cloud renamed Data 360 as part of Agentforce 360 (Dreamforce '25)." }
+  - { date: "2025-12-15", item: "Platform Administrator exam refreshed with an Agentforce AI section." }
+  - { date: "2026-02", item: "New Agentforce Builder with Agent Script generally available (per community reports; see official docs)." }
+  - { date: "2026-03-27", item: "Data Cloud Consultant exam guide revised and renamed Data 360 Consultant (per study-guide publishers)." }
+  - { date: "2026-04", item: "Agent topics renamed subagents; Topic Selector renamed Agent Router (no functional change)." }
+  - { date: "2026-07-24", item: "Salesforce certification name changes take effect (several names gain 'Agentforce'); 24 certifications scheduled to retire on 2027-02-01." }

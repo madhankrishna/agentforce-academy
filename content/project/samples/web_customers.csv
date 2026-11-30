@@ -1,0 +1,5 @@
+customer_id,first_name,last_name,email,phone,city,created_at
+WEB-88213,Priya,Sharma,priya.sharma@example.com,,Bengaluru,2024-02-11T10:21:00Z
+WEB-11002,Rahul,Mehta,rahul.mehta@example.com,022 2654 0011,Mumbai,2023-07-02T08:00:00Z
+WEB-40021,Daniel,Okafor,D.Okafor@example.com,+44 7700 900123,London,2022-10-05T12:30:00Z
+WEB-99120,Lucas,Ferreira,lucas.f@example.com,,São Paulo,2026-05-14T19:45:00Z

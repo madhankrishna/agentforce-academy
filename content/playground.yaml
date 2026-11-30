@@ -1,0 +1,257 @@
+# Developer & Admin playground exercises.
+# label: "simulated" = runs inside the academy; nothing is executed in a Salesforce org.
+apex:
+  - id: apex-order-lookup
+    title: "Order lookup action — bulkify & secure"
+    level: advanced
+    lesson: af-apex-invocable-actions
+    brief: "This invocable action works in a one-message test but fails in production. Make it bulk-safe, enforce sharing and CRUD/FLS, add agent-friendly invocable metadata and graceful error handling."
+    rules: [soql-in-loop, sharing, user-mode, invocable, bulk-signature, invocable-vars, error-handling, query-limit]
+    starter: |
+      public class OrderLookup {
+          @InvocableMethod
+          public static List<String> run(List<String> orderNumbers) {
+              List<String> out = new List<String>();
+              for (String n : orderNumbers) {
+                  Retail_Order__c o = [SELECT Status__c FROM Retail_Order__c WHERE Order_Number__c = :n];
+                  out.add(o.Status__c);
+              }
+              return out;
+          }
+      }
+    hints:
+      - "Wrap inputs/outputs in inner classes with @InvocableVariable(label=… description=…)."
+      - "Collect order numbers into a Set, then a single query using IN :numbers WITH USER_MODE LIMIT …"
+      - "Build a Map<String, Retail_Order__c> and loop over requests to build one result each."
+      - "Wrap the work in try/catch and return a friendly message."
+  - id: apex-case-creator
+    title: "Create service cases from agent requests — DML & errors"
+    level: advanced
+    lesson: af-apex-invocable-actions
+    brief: "This action creates a Case per request. Remove DML from the loop, declare sharing, describe the action for the agent, and make partial failures visible instead of throwing."
+    rules: [dml-in-loop, sharing, invocable, bulk-signature, invocable-vars, error-handling, no-hardcoded-ids]
+    starter: |
+      public class CreateCaseAction {
+          public class Req {
+              @InvocableVariable public Id contactId;
+              @InvocableVariable public String subject;
+          }
+          @InvocableMethod(label='Create Case')
+          public static List<Id> create(List<Req> reqs) {
+              List<Id> ids = new List<Id>();
+              for (Req r : reqs) {
+                  Case c = new Case(ContactId = r.contactId, Subject = r.subject, OwnerId = '00G5g000004XyZ1');
+                  insert c;
+                  ids.add(c.Id);
+              }
+              return ids;
+          }
+      }
+    hints:
+      - "Build a List<Case> in the loop and insert once with Database.insert(cases, false, AccessLevel.USER_MODE) to capture per-row errors."
+      - "Look up the queue by DeveloperName instead of a hard-coded ID."
+      - "Return a Result per request with caseId, success and message."
+  - id: apex-callout
+    title: "OMS callout action — Named Credentials & timeouts"
+    level: advanced
+    lesson: af-apex-invocable-actions
+    brief: "This action calls the external OMS with a hard-coded URL and token. Move auth to a Named Credential, handle errors and timeouts, and give the agent a safe message."
+    rules: [named-credential, sharing, invocable, bulk-signature, error-handling, invocable-vars]
+    starter: |
+      public class OmsStatusAction {
+          @InvocableMethod(label='OMS Status' description='Get status from OMS')
+          public static List<String> status(List<String> orderIds) {
+              HttpRequest req = new HttpRequest();
+              req.setEndpoint('https://oms.northwind.example/api/orders/' + orderIds[0]);
+              req.setHeader('Authorization', 'Bearer sk_live_12345');
+              req.setMethod('GET');
+              HttpResponse res = new Http().send(req);
+              return new List<String>{ res.getBody() };
+          }
+      }
+    hints:
+      - "req.setEndpoint('callout:Northwind_OMS/api/orders/' + EncodingUtil.urlEncode(id, 'UTF-8'))"
+      - "Set req.setTimeout(10000) and catch CalloutException."
+      - "Callouts per transaction are limited — for bulk, consider a single batch endpoint."
+  - id: apex-test-review
+    title: "Review a weak test class"
+    level: intermediate
+    lesson: af-apex-invocable-actions
+    brief: "This test gives coverage but proves nothing. Add assertions and a 200-record bulk scenario."
+    rules: [test-asserts, test-bulk]
+    starter: |
+      @IsTest
+      private class OrderLookupTest {
+          @IsTest static void run() {
+              OrderLookup.Request r = new OrderLookup.Request();
+              r.orderNumber = 'SO-1';
+              OrderLookup.run(new List<OrderLookup.Request>{ r });
+          }
+      }
+    hints:
+      - "Insert test data in @TestSetup."
+      - "Assert.areEqual on status and message."
+      - "Loop to 200 requests inside Test.startTest()/stopTest()."
+
+sql:
+  - id: sql-ltv
+    title: "Customer lifetime value"
+    level: intermediate
+    lesson: dc-calculated-insights-sql
+    prompt: "Return customer_id, ltv (sum of total_amount, rounded to 2) and order_count for orders NOT in status CANCELLED or RETURNED, highest LTV first."
+    starter: "SELECT unified_id AS customer_id\nFROM sales_order\n-- your query"
+    expected: "SELECT unified_id AS customer_id, ROUND(SUM(total_amount),2) AS ltv, COUNT(order_id) AS order_count FROM sales_order WHERE status NOT IN ('CANCELLED','RETURNED') GROUP BY unified_id ORDER BY ltv DESC"
+    orderMatters: true
+    hint: "GROUP BY the customer; measures are SUM and COUNT."
+  - id: sql-orders-365
+    title: "Purchase frequency (last 365 days)"
+    level: intermediate
+    lesson: dc-calculated-insights-sql
+    prompt: "As of 2026-11-20, return customer_id and orders_365 = number of non-cancelled orders with order_date on or after 2025-11-20. Include only customers with at least 1 such order, sorted by customer_id."
+    starter: "SELECT unified_id AS customer_id\nFROM sales_order"
+    expected: "SELECT unified_id AS customer_id, COUNT(*) AS orders_365 FROM sales_order WHERE order_date >= '2025-11-20' AND status <> 'CANCELLED' GROUP BY unified_id ORDER BY customer_id"
+    orderMatters: true
+    hint: "ISO dates compare correctly as strings in SQLite."
+  - id: sql-engagement
+    title: "Engagement score (30 days)"
+    level: advanced
+    lesson: dc-calculated-insights-sql
+    prompt: "Engagement score per customer for events on/after 2026-10-21: email CLICK = 2 points, PRODUCT_VIEW = 1, ADD_TO_CART = 3 (email OPEN = 0). Return customer_id and score for customers with score > 0, highest first, then customer_id."
+    starter: "WITH events AS (\n  SELECT unified_id, event_type, event_time FROM email_engagement\n  UNION ALL\n  SELECT unified_id, event_type, event_time FROM web_engagement\n)\nSELECT unified_id AS customer_id\nFROM events"
+    expected: "WITH events AS (SELECT unified_id, event_type, event_time FROM email_engagement UNION ALL SELECT unified_id, event_type, event_time FROM web_engagement) SELECT unified_id AS customer_id, SUM(CASE event_type WHEN 'CLICK' THEN 2 WHEN 'PRODUCT_VIEW' THEN 1 WHEN 'ADD_TO_CART' THEN 3 ELSE 0 END) AS score FROM events WHERE event_time >= '2026-10-21' GROUP BY unified_id HAVING score > 0 ORDER BY score DESC, customer_id"
+    orderMatters: true
+    hint: "Use SUM(CASE … END) and HAVING."
+  - id: sql-clusters
+    title: "Find suspicious identity clusters"
+    level: advanced
+    lesson: dc-identity-resolution-rules
+    prompt: "From source_link, return unified_id, source_records (count) and distinct_sources for unified profiles linked to 4 or more source records, largest first then unified_id."
+    starter: "SELECT unified_id\nFROM source_link"
+    expected: "SELECT unified_id, COUNT(*) AS source_records, COUNT(DISTINCT source) AS distinct_sources FROM source_link GROUP BY unified_id HAVING COUNT(*) >= 4 ORDER BY source_records DESC, unified_id"
+    orderMatters: true
+    hint: "GROUP BY + HAVING COUNT(*) >= 4."
+  - id: sql-recommend
+    title: "Agent recommendation feed: viewed, in stock, not purchased"
+    level: advanced
+    lesson: af-data360-rag-grounding
+    prompt: "For UI-001 (Priya), return distinct sku, name and price of products she VIEWED that are in stock (in_stock > 0) and that she has never purchased. Sort by price descending."
+    starter: "SELECT DISTINCT p.sku, p.name, p.price\nFROM web_engagement w\nJOIN product p ON p.sku = w.sku"
+    expected: "SELECT DISTINCT p.sku, p.name, p.price FROM web_engagement w JOIN product p ON p.sku = w.sku WHERE w.unified_id = 'UI-001' AND w.event_type = 'PRODUCT_VIEW' AND p.in_stock > 0 AND p.sku NOT IN (SELECT i.sku FROM sales_order_item i JOIN sales_order o ON o.order_id = i.order_id WHERE o.unified_id = 'UI-001') ORDER BY p.price DESC"
+    orderMatters: true
+    hint: "NOT IN a subquery of her purchased SKUs."
+
+json:
+  - id: json-order-event
+    title: "Validate an Ingestion API order event"
+    level: intermediate
+    lesson: dc-streams-dlo-dmo-mapping
+    brief: "Fix the payload so it conforms to the Order_Event schema: a top-level `data` array; required order_id, oms_customer_id, status, order_date; total_amount must be a number; order_date must be ISO-8601 with timezone; status must be one of the allowed values."
+    schema:
+      required: [order_id, oms_customer_id, status, order_date]
+      properties:
+        order_id: { type: string, pattern: "^SO-\\d{5}$" }
+        oms_customer_id: { type: string }
+        email: { type: string, pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" }
+        phone: { type: string, pattern: "^\\+\\d{8,15}$" }
+        status: { type: string, enum: [PROCESSING, SHIPPED, DELAYED, DELIVERED, CANCELLED, RETURNED] }
+        total_amount: { type: number }
+        order_date: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" }
+    starter: |
+      {
+        "order_id": "SO-10045",
+        "oms_customer_id": 550193,
+        "email": "priya.sharma@example.com",
+        "phone": "098450 12345",
+        "status": "Delayed",
+        "total_amount": "189.00",
+        "order_date": "12/11/2026"
+      }
+
+debugging:
+  - id: dbg-limit
+    title: "Too many SOQL queries: 101"
+    symptom: "Testing Center batch run fails for 40 of 200 utterances on the Get Order Status action. The debug log shows `System.LimitException: Too many SOQL queries: 101` from OrderLookup.run line 6."
+    question: "What's the root cause and the right fix?"
+    options: ["The agent user lacks permissions — grant Modify All", "Query inside a loop — collect keys and query once with IN, then map results", "Testing Center is broken — test manually instead", "Increase the governor limit in Setup"]
+    answer: 1
+    explanation: "Governor limits can't be raised; bulkify the query."
+  - id: dbg-access
+    title: "Works for admin, fails for the agent"
+    symptom: "In the builder preview (as admin) the action returns order data. In the live web channel the agent says 'I couldn't retrieve your order' and the trace shows an access error on Retail_Order__c.Status__c."
+    question: "What do you check first?"
+    options: ["The agent user's permission set (object + field access to Retail_Order__c)", "The LLM model choice", "The website CSS", "Identity resolution rules"]
+    answer: 0
+    explanation: "Live service agents run as the agent user; WITH USER_MODE correctly enforces its (missing) FLS."
+  - id: dbg-routing
+    title: "Wrong subagent"
+    symptom: "'My order hasn't arrived and I want my money back' is routed to Order Status, which can't refund. The Returns subagent's description is 'Handles returns'."
+    question: "Best fix?"
+    options: ["Add a refund action to Order Status", "Make Returns' description explicitly include refunds for undelivered orders and add the utterance to a Testing Center suite; consider a transition from Order Status to Returns in Agent Script", "Remove Order Status", "Lower temperature"]
+    answer: 1
+    explanation: "Sharpen routing descriptions, test, and add deterministic transitions where flows cross subagents."
+  - id: dbg-ir
+    title: "Unified profile missing OMS orders"
+    symptom: "Priya's Unified Individual shows web and CRM data but no OMS orders, although the OMS_Order DLO has her orders."
+    question: "Most likely cause?"
+    options: ["OMS stream not mapped to Sales Order DMO with Sold To Customer related to Individual (or OMS individuals not matched)", "Agent instructions", "Prompt Builder template type", "Data space is too large"]
+    answer: 0
+    explanation: "Check mapping and relationship to Individual, then identity resolution matching for OMS individuals."
+
+admin:
+  - id: adm-rollout
+    title: "Plan a Data 360 rollout"
+    kind: ordering
+    lesson: dc-intro-data-360
+    brief: "Put the implementation tasks in the correct order."
+    items:
+      - "Write use-case canvases and success metrics"
+      - "Inventory sources, identifiers and data quality"
+      - "Provision Data 360, assign permission sets, decide data spaces"
+      - "Create data streams"
+      - "Map DLOs to DMOs"
+      - "Configure and validate identity resolution"
+      - "Build calculated insights"
+      - "Create segments, activations and agent grounding"
+      - "Monitor refreshes, quality and credit consumption"
+  - id: adm-streams
+    title: "Configure Northwind data streams"
+    kind: config
+    lesson: dc-architecture-terminology
+    brief: "For each dataset choose the stream category, primary key and main target DMO."
+    rows:
+      - { dataset: "E-commerce registrations", fields: ["customer_id", "email", "phone", "created_at"], answer: { category: Profile, key: customer_id, dmo: Individual } }
+      - { dataset: "OMS orders", fields: ["order_id", "oms_customer_id", "email", "order_date", "status"], answer: { category: Engagement, key: order_id, dmo: Sales Order } }
+      - { dataset: "Email engagement", fields: ["event_id", "subscriber_email", "campaign", "event_type", "event_time"], answer: { category: Engagement, key: event_id, dmo: Email Engagement } }
+      - { dataset: "Product catalog", fields: ["sku", "name", "category", "price"], answer: { category: Other, key: sku, dmo: Goods Product } }
+      - { dataset: "Mobile product views", fields: ["event_id", "device_id", "loyalty_no", "sku", "viewed_at"], answer: { category: Engagement, key: event_id, dmo: Product Browse Engagement } }
+    options:
+      category: [Profile, Engagement, Other]
+      dmo: [Individual, Sales Order, Email Engagement, Goods Product, Product Browse Engagement, Case]
+  - id: adm-ir
+    title: "Identity resolution ruleset designer"
+    kind: identity
+    lesson: dc-identity-resolution-rules
+    brief: "Choose match rules. The simulator normalizes contact points, applies your rules to 15 sample source records and shows the unified profiles. Goal: one Priya, two separate Mehtas, no false merges."
+  - id: adm-subagents
+    title: "Subagent designer & routing simulator"
+    kind: subagents
+    lesson: af-agentforce-fundamentals
+    brief: "Write descriptions (used for routing) and instructions for three subagents. The simulator routes sample utterances by matching them against your descriptions — a simplified, keyword-based stand-in for the real Agent Router."
+  - id: adm-permissions
+    title: "Least-privilege agent user"
+    kind: permissions
+    lesson: af-apex-invocable-actions
+    brief: "Select the permissions the Northwind service agent user needs for Order Status (read orders), Returns (create cases) and Product Advice (read products). Avoid anything broader."
+    options:
+      - { id: ro-read, label: "Retail_Order__c: Read", need: true }
+      - { id: ro-fls, label: "Retail_Order__c fields Status__c, Promised_Date__c, Order_Number__c: Read", need: true }
+      - { id: ro-edit, label: "Retail_Order__c: Edit", need: false, why: "The agent never edits orders." }
+      - { id: case-create, label: "Case: Create", need: true }
+      - { id: case-read, label: "Case: Read", need: true }
+      - { id: case-del, label: "Case: Delete", need: false, why: "Deletion is never needed by the agent." }
+      - { id: prod-read, label: "Product2: Read", need: true }
+      - { id: contact-read, label: "Contact: Read (Loyalty_Tier__c)", need: true }
+      - { id: view-all, label: "View All Data", need: false, why: "Bypasses sharing — never grant to an agent user." }
+      - { id: modify-all, label: "Modify All Data", need: false, why: "Grants unrestricted write access." }
+      - { id: api, label: "API Enabled", need: false, why: "Not required for the agent's in-platform actions." }
+      - { id: comments, label: "CaseComment (internal): Read", need: false, why: "Internal comments must not reach customers." }
