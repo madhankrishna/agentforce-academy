@@ -12,7 +12,7 @@ export default async function ProgressPage() {
   return (
     <div>
       <PageHeader eyebrow="My learning progress" title="Your progress dashboard">
-        Everything here is stored only in this browser. No account, no tracking — nothing is sent to a server. Use <strong>Export</strong> to keep a backup or move your progress to another device.
+        Lessons, scores, notes and achievements — private to you, no account needed.
       </PageHeader>
       <Container className="py-10"><ProgressDashboard sequence={seq} projectTasks={tasks} /></Container>
     </div>

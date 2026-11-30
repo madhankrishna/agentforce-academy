@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useProgress, useMounted, streakOf } from "@/lib/local-progress";
 import { ProgressBar } from "./ui";
+import { StorageHint } from "./storage-notice";
 
 type L = { slug: string; title: string };
 
@@ -39,7 +40,7 @@ export function HomeProgress({ sequence }: { sequence: L[] }) {
         {resume && <Link href={`/lessons/${resume}?resume=1`} className="btn-primary">Resume: {resumeTitle}</Link>}
         <Link href="/progress" className="btn-secondary">Open my progress</Link>
       </div>
-      <p className="mt-3 text-xs muted">No account needed. Progress is saved only in this browser — nothing is sent to us.</p>
+      <div className="mt-3"><StorageHint /></div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ export interface ProgressState {
   projectTasks: string[];
   activityDays: string[];
   achievements: Record<string, string>;
+  lastBackupAt?: string;
 }
 
 const KEY = "academy-progress-v1";
@@ -49,8 +50,29 @@ function read(): ProgressState {
   return cache!;
 }
 
+let persistAsked = false;
+/** Ask the browser to keep this site's storage (reduces automatic clean-up, e.g. on Safari or low disk). */
+export async function requestPersistence(): Promise<boolean | null> {
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage?.persist) return null;
+    if (await navigator.storage.persisted()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return null;
+  }
+}
+export async function isPersisted(): Promise<boolean | null> {
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage?.persisted) return null;
+    return await navigator.storage.persisted();
+  } catch {
+    return null;
+  }
+}
+
 function write(next: ProgressState) {
   cache = next;
+  if (!persistAsked) { persistAsked = true; void requestPersistence(); }
   try { window.localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full or blocked — keep in memory */ }
   listeners.forEach((l) => l());
 }
@@ -102,7 +124,9 @@ export function lessonEntry(s: ProgressState, slug: string) {
 }
 
 export function exportProgress() {
-  const blob = new Blob([JSON.stringify(read(), null, 2)], { type: "application/json" });
+  const next = { ...read(), lastBackupAt: new Date().toISOString() };
+  write(next);
+  const blob = new Blob([JSON.stringify(next, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `academy-progress-${new Date().toISOString().slice(0, 10)}.json`;

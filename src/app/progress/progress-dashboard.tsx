@@ -1,9 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Circle, Flame, Bookmark, PlayCircle, Download, Upload, Trash2 } from "lucide-react";
-import { useProgress, useMounted, streakOf, ACHIEVEMENTS, exportProgress, importProgress, resetProgress } from "@/lib/local-progress";
+import { CheckCircle2, Circle, Flame, Bookmark, PlayCircle, Upload, Trash2 } from "lucide-react";
+import { useProgress, useMounted, streakOf, ACHIEVEMENTS, importProgress, resetProgress } from "@/lib/local-progress";
 import { ProgressBar, LevelBadge } from "@/components/ui";
+import { StorageNotice } from "@/components/storage-notice";
 
 type L = { slug: string; title: string; level: "beginner" | "intermediate" | "advanced" | "expert" };
 const LEVELS = ["beginner", "intermediate", "advanced", "expert"] as const;
@@ -31,11 +32,11 @@ export function ProgressDashboard({ sequence, projectTasks }: { sequence: L[]; p
 
   return (
     <div className="space-y-8">
+      <StorageNotice />
       <div className="flex flex-wrap items-center gap-2">
         {resumeLesson && <Link href={`/lessons/${resumeLesson.slug}?resume=1`} className="btn-primary"><PlayCircle size={17} /> Resume “{resumeLesson.title.slice(0, 48)}{resumeLesson.title.length > 48 ? "…" : ""}”</Link>}
         <span className="ml-auto flex flex-wrap gap-2">
-          <button className="btn-secondary py-2" onClick={exportProgress}><Download size={15} /> Export backup</button>
-          <button className="btn-secondary py-2" onClick={() => fileRef.current?.click()}><Upload size={15} /> Import backup</button>
+                    <button className="btn-secondary py-2" onClick={() => fileRef.current?.click()}><Upload size={15} /> Import backup</button>
           <button className="btn-ghost py-2 text-rose-600" onClick={() => { if (confirm("Delete all progress saved in this browser? This can't be undone unless you exported a backup.")) { resetProgress(); setMsg("Progress cleared."); } }}><Trash2 size={15} /> Reset</button>
           <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={async (e) => {
             const f = e.target.files?.[0]; if (!f) return;

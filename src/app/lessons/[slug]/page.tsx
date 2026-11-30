@@ -9,6 +9,7 @@ import { LESSON_SECTIONS } from "@/lib/content-types";
 import { Markdown } from "@/components/markdown";
 import { LevelBadge, StatusBadge, Container } from "@/components/ui";
 import { CheckpointBox } from "@/components/learn/checkpoint";
+import { StorageHint } from "@/components/storage-notice";
 import { Quiz } from "@/components/learn/quiz";
 import { LessonTracker, BookmarkButton, NotesPanel, CompleteButton, ApproachTabs, CheckpointStatusList } from "@/components/learn/lesson-client";
 
@@ -129,7 +130,8 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
           )}
 
           <Section id="complete" n={toc.length} title="Lesson completion">
-            <p className="mb-4 text-sm muted">To complete this lesson: pass every knowledge checkpoint and score at least 70% on the practical assessment. Your progress is saved only in this browser — no account needed.</p>
+            <p className="mb-4 text-sm muted">To complete this lesson: pass every knowledge checkpoint and score at least 70% on the practical assessment.</p>
+            <div className="mb-4"><StorageHint /></div>
             <CompleteButton slug={slug} checkpointIds={lesson.checkpoints.map((c) => c.id)} hasQuiz={lesson.quiz.length > 0} partSlugs={partSlugs} nextHref={next ? `/lessons/${next.slug}` : undefined} />
           </Section>
 
